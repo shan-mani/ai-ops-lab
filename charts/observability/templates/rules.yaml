@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: lab
+      rules:
+        - alert: PodRestartingOften
+          expr: increase(kube_pod_container_status_restarts_total[10m]) > 3
+          labels: { severity: warning }
+          annotations:
+            summary: '{{`{{ $labels.namespace }}/{{ $labels.pod }}`}} restarted more than 3 times in 10m'
